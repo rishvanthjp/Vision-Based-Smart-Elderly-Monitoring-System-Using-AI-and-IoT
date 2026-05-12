@@ -1,0 +1,1100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Citraverse – Elderly Monitoring Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Familjen+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:        #070b12;
+  --bg2:       #0a0f1a;
+  --bg3:       #0f1626;
+  --surface:   rgba(255,255,255,0.032);
+  --surf2:     rgba(255,255,255,0.055);
+  --border:    rgba(255,255,255,0.065);
+  --border2:   rgba(255,255,255,0.11);
+  --text:      #dce4f0;
+  --text2:     #8d9ab5;
+  --text3:     #4d5c78;
+  --white:     #fff;
+
+  --c:         #2563eb;
+  --c2:        #3b82f6;
+  --c3:        #60a5fa;
+  --c-glow:    rgba(37,99,235,0.22);
+
+  --g:  #10b981; --g2: #34d399; --gdim: rgba(16,185,129,0.11);
+  --y:  #f59e0b; --y2: #fbbf24; --ydim: rgba(245,158,11,0.11);
+  --r:  #ef4444; --r2: #f87171; --rdim: rgba(239,68,68,0.11);
+  --t:  #06b6d4; --t2: #22d3ee; --tdim: rgba(6,182,212,0.10);
+  --v:  #8b5cf6; --v2: #a78bfa; --vdim: rgba(139,92,246,0.10);
+
+  --sb:    290px;
+  --nav:    62px;
+  --gap:    22px;
+  --pad:    26px;
+
+  --r8:8px; --r12:12px; --r16:16px; --r20:20px;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:'Outfit',sans-serif;font-size:14.5px;line-height:1.6;
+  display:flex;overflow-x:hidden;
+}
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 55% 45% at 0% 0%,   rgba(37,99,235,0.10) 0%,transparent 55%),
+    radial-gradient(ellipse 40% 35% at 100% 100%,rgba(6,182,212,0.07) 0%,transparent 55%),
+    radial-gradient(ellipse 30% 25% at 60% 50%,  rgba(139,92,246,0.05) 0%,transparent 60%);
+}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.09);border-radius:4px}
+
+/* Sidebar */
+.sidebar{
+  position:fixed;top:0;left:0;bottom:0;
+  width:var(--sb);
+  background:var(--bg2);
+  border-right:1px solid var(--border);
+  z-index:100;display:flex;flex-direction:column;
+  overflow:hidden;
+}
+.sidebar::after{
+  content:'';position:absolute;top:0;right:0;bottom:0;width:1px;
+  background:linear-gradient(180deg,transparent 0%,var(--c) 40%,var(--t) 70%,transparent 100%);
+  opacity:0.25;pointer-events:none;
+}
+
+.sb-logo{
+  display:flex;align-items:center;gap:14px;
+  padding:0 22px;height:var(--nav);border-bottom:1px solid var(--border);flex-shrink:0;
+}
+.sb-logomark{
+  width:38px;height:38px;border-radius:11px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--c) 0%,var(--t) 100%);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 20px var(--c-glow);
+}
+.sb-logomark svg{width:20px;height:20px}
+.sb-brandname{
+  font-family:'Familjen Grotesk',sans-serif;font-size:18px;font-weight:700;
+  letter-spacing:-0.3px;color:var(--white)
+}
+.sb-tagline{font-size:11px;color:var(--text3);letter-spacing:0.4px;margin-top:1px}
+
+.sb-section-label{
+  font-size:10.5px;font-weight:600;letter-spacing:1px;
+  text-transform:uppercase;color:var(--text3);
+  padding:24px 22px 9px;
+}
+.sb-nav{flex:1;overflow-y:auto;padding-bottom:16px}
+
+.sb-item{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:13px 22px;
+  margin:4px 12px;
+  border-radius:12px;
+  color:var(--text2);
+  font-size:14.5px;
+  font-weight:500;
+  cursor:pointer;
+  transition:all 0.18s;
+  position:relative;
+  text-decoration:none;
+}
+.sb-item:hover{background:var(--surface);color:var(--text)}
+.sb-item.active{
+  background:linear-gradient(135deg,rgba(37,99,235,0.18),rgba(6,182,212,0.10));
+  color:var(--c3);border:1px solid rgba(59,130,246,0.15);
+}
+.sb-item.active::before{
+  content:'';position:absolute;left:-12px;top:50%;transform:translateY(-50%);
+  width:3px;height:22px;border-radius:0 3px 3px 0;
+  background:linear-gradient(180deg,var(--c2),var(--t));
+}
+.sb-icon{
+  width:38px;height:38px;border-radius:10px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:16px;
+  background:rgba(255,255,255,0.04);transition:background 0.18s;
+}
+.sb-item:hover .sb-icon,.sb-item.active .sb-icon{background:rgba(255,255,255,0.07)}
+.sb-badge{
+  margin-left:auto;font-size:10.5px;font-weight:600;
+  background:var(--rdim);color:var(--r2);
+  border:1px solid rgba(239,68,68,0.2);border-radius:100px;padding:2px 8px;
+}
+.sb-footer{padding:16px;border-top:1px solid var(--border);flex-shrink:0}
+.sb-status-pill{
+  display:flex;align-items:center;gap:9px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:100px;padding:8px 14px;font-size:12.5px;color:var(--text2);
+}
+.live-dot{
+  width:8px;height:8px;border-radius:50%;flex-shrink:0;
+  background:var(--g);box-shadow:0 0 8px var(--g);
+  animation:livepulse 2s ease-in-out infinite;
+}
+@keyframes livepulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.55;transform:scale(0.8)}}
+
+/* Main */
+.main-wrap{
+  margin-left:var(--sb);flex:1;min-width:0;
+  display:flex;flex-direction:column;position:relative;z-index:1;
+}
+
+/* Top nav */
+.topnav{
+  height:var(--nav);
+  background:rgba(10,15,26,0.88);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 var(--pad);position:sticky;top:0;z-index:50;flex-shrink:0;
+}
+.nav-left{display:flex;align-items:center;gap:12px}
+.nav-page-title{
+  font-family:'Familjen Grotesk',sans-serif;
+  font-size:16px;font-weight:600;color:var(--text);letter-spacing:-0.1px;
+}
+.nav-breadcrumb{font-size:12.5px;color:var(--text3);display:flex;align-items:center;gap:6px}
+.nav-right{display:flex;align-items:center;gap:14px}
+.nav-clock{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--text2);letter-spacing:0.5px}
+.nav-refresh-btn{
+  display:flex;align-items:center;gap:6px;
+  background:var(--surface);border:1px solid var(--border);border-radius:9px;
+  padding:7px 14px;font-size:13px;color:var(--text2);cursor:pointer;transition:all 0.15s;
+}
+.nav-refresh-btn:hover{background:var(--surf2);border-color:var(--border2);color:var(--text)}
+.nav-avatar{
+  width:34px;height:34px;border-radius:50%;
+  background:linear-gradient(135deg,var(--c),var(--v));
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;border:1.5px solid var(--border2);
+}
+
+.page{padding:var(--pad) var(--pad) 52px;overflow-y:auto;flex:1}
+
+/* Hero */
+.patient-hero{
+  background:linear-gradient(135deg,rgba(37,99,235,0.10) 0%,rgba(6,182,212,0.06) 50%,rgba(139,92,246,0.06) 100%);
+  border:1px solid var(--border2);border-radius:var(--r20);
+  padding:22px 28px;margin-bottom:var(--gap);
+  display:flex;align-items:center;gap:24px;
+  position:relative;overflow:hidden;
+  animation:fadeUp 0.45s ease both;
+}
+.patient-hero::before{
+  content:'';position:absolute;top:-40px;right:-40px;
+  width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle,rgba(37,99,235,0.10) 0%,transparent 70%);
+  pointer-events:none;
+}
+.hero-avatar{
+  width:64px;height:64px;border-radius:16px;flex-shrink:0;
+  background:linear-gradient(135deg,rgba(37,99,235,0.25),rgba(6,182,212,0.20));
+  border:1px solid rgba(59,130,246,0.25);
+  display:flex;align-items:center;justify-content:center;font-size:28px;
+}
+.hero-info{flex:1;min-width:0}
+.hero-name{
+  font-family:'Familjen Grotesk',sans-serif;
+  font-size:24px;font-weight:700;color:var(--white);
+  letter-spacing:-0.5px;line-height:1;margin-bottom:6px;
+}
+.hero-meta{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  font-size:13.5px;color:var(--text2);margin-bottom:12px;
+}
+.hero-meta-sep{color:var(--text3)}
+.hero-pills{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hero-stats{
+  display:flex;gap:1px;flex-shrink:0;
+  background:var(--border);border-radius:var(--r16);overflow:hidden;
+}
+.hero-stat{
+  padding:14px 22px;background:var(--bg2);text-align:center;min-width:96px;
+}
+.hero-stat:first-child{border-radius:var(--r16) 0 0 var(--r16)}
+.hero-stat:last-child{border-radius:0 var(--r16) var(--r16) 0}
+.hs-val{
+  font-family:'Familjen Grotesk',sans-serif;
+  font-size:22px;font-weight:700;color:var(--white);
+  letter-spacing:-0.5px;margin-bottom:3px;
+}
+.hs-label{font-size:10.5px;color:var(--text3);letter-spacing:0.4px;text-transform:uppercase}
+
+/* Chips */
+.chip{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:5px 12px;border-radius:100px;
+  font-size:12px;font-weight:600;white-space:nowrap;border:1px solid transparent;
+}
+.chip-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.chip-g{background:var(--gdim);color:var(--g2);border-color:rgba(16,185,129,0.2)}
+.chip-g .chip-dot{background:var(--g);box-shadow:0 0 5px var(--g)}
+.chip-y{background:var(--ydim);color:var(--y2);border-color:rgba(245,158,11,0.2)}
+.chip-y .chip-dot{background:var(--y)}
+.chip-r{background:var(--rdim);color:var(--r2);border-color:rgba(239,68,68,0.2)}
+.chip-r .chip-dot{background:var(--r);box-shadow:0 0 5px var(--r)}
+.chip-b{background:rgba(37,99,235,0.12);color:var(--c3);border-color:rgba(59,130,246,0.2)}
+.chip-b .chip-dot{background:var(--c2)}
+.chip-t{background:var(--tdim);color:var(--t2);border-color:rgba(6,182,212,0.2)}
+.chip-t .chip-dot{background:var(--t)}
+.chip-v{background:var(--vdim);color:var(--v2);border-color:rgba(139,92,246,0.2)}
+.chip-v .chip-dot{background:var(--v)}
+.chip-n{background:rgba(255,255,255,0.04);color:var(--text2);border-color:var(--border)}
+.chip-n .chip-dot{background:var(--text3)}
+
+/* Cards */
+.card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r16);
+  overflow:hidden;position:relative;
+  transition:border-color 0.2s,box-shadow 0.2s;
+  animation:fadeUp 0.45s ease both;
+}
+.card:hover{border-color:var(--border2);box-shadow:0 8px 40px rgba(0,0,0,0.4)}
+.card::after{
+  content:'';position:absolute;inset:0;border-radius:inherit;
+  background:linear-gradient(135deg,rgba(255,255,255,0.025) 0%,transparent 50%);
+  pointer-events:none;
+}
+.card-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 24px 16px;border-bottom:1px solid var(--border);
+}
+.card-title{
+  display:flex;align-items:center;gap:11px;
+  font-family:'Familjen Grotesk',sans-serif;
+  font-size:15px;font-weight:600;color:var(--text);letter-spacing:-0.1px;
+}
+.card-icon{
+  width:34px;height:34px;border-radius:9px;
+  display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;
+}
+.card-badge{
+  font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text3);
+  background:rgba(255,255,255,0.04);border:1px solid var(--border);
+  border-radius:100px;padding:3px 10px;letter-spacing:0.5px;
+}
+
+/* Main balanced grid */
+.content-grid{
+  display:grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(420px, 0.95fr);
+  gap:22px;
+  margin-bottom:var(--gap);
+  align-items:stretch;
+}
+.col-left{display:flex;flex-direction:column;gap:var(--gap)}
+.col-right{display:flex;flex-direction:column;gap:var(--gap)}
+.col-right > .card{min-height:310px}
+
+/* Video */
+.video-card .card-head{background:rgba(0,0,0,0.2)}
+.video-body{
+  position:relative;
+  background:#000;
+  height:clamp(300px, 34vw, 430px);
+  min-height:300px;
+  max-height:430px;
+  overflow:hidden;
+  border-radius:0 0 14px 14px;
+}
+#feed{width:100%;height:100%;display:block;object-fit:cover}
+.video-hud{position:absolute;inset:0;pointer-events:none}
+.hud-corner{position:absolute;width:22px;height:22px;border-color:var(--c2);border-style:solid;opacity:0.65}
+.hc-tl{top:10px;left:10px;border-width:2px 0 0 2px;border-radius:4px 0 0 0}
+.hc-tr{top:10px;right:10px;border-width:2px 2px 0 0;border-radius:0 4px 0 0}
+.hc-bl{bottom:10px;left:10px;border-width:0 0 2px 2px;border-radius:0 0 0 4px}
+.hc-br{bottom:10px;right:10px;border-width:0 2px 2px 0;border-radius:0 0 4px 0}
+.hud-top{
+  position:absolute;top:12px;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:8px;
+}
+.hud-pill{
+  display:flex;align-items:center;gap:5px;
+  background:rgba(0,0,0,0.65);backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,0.11);
+  border-radius:100px;padding:4px 12px;
+  font-size:11px;color:rgba(255,255,255,0.8);font-weight:500;letter-spacing:0.5px;
+}
+.hud-bottom{
+  position:absolute;bottom:10px;left:12px;right:12px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.hud-ts{
+  font-family:'JetBrains Mono',monospace;font-size:10px;
+  color:rgba(255,255,255,0.5);letter-spacing:0.5px;
+  background:rgba(0,0,0,0.5);padding:3px 8px;border-radius:6px;
+}
+.video-foot{
+  padding:10px 18px;display:flex;align-items:center;gap:6px;
+  font-size:12px;color:var(--text3);
+}
+.video-foot em{color:var(--c3);font-style:normal}
+
+/* Care plan */
+.care-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+  padding:20px;
+}
+.care-item{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  background:rgba(255,255,255,0.03);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:16px 18px;
+  min-height:84px;
+  transition:border-color 0.15s, background 0.15s, transform 0.15s;
+}
+.care-item:hover{
+  background:var(--surf2);
+  border-color:var(--border2);
+  transform:translateY(-2px);
+}
+.care-ico{
+  width:42px;height:42px;border-radius:11px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:19px;flex-shrink:0;
+}
+.care-info{min-width:0;flex:1}
+.care-name{font-size:13.5px;font-weight:500;color:var(--text);margin-bottom:6px}
+.care-status{font-size:12px;color:var(--text2)}
+
+/* Stats */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border)}
+.stat-cell{
+  background:var(--bg2);padding:22px 24px;
+  transition:background 0.15s;
+}
+.stat-cell:hover{background:var(--bg3)}
+.sc-val{
+  font-family:'Familjen Grotesk',sans-serif;
+  font-size:30px;font-weight:700;color:var(--white);
+  letter-spacing:-0.8px;line-height:1;margin-bottom:6px;
+}
+.sc-val sup{font-size:14px;color:var(--text2);font-weight:500}
+.sc-label{font-size:11.5px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px}
+
+.compliance-bar-wrap{padding:18px 24px;border-top:1px solid var(--border)}
+.cbl{display:flex;justify-content:space-between;font-size:12.5px;color:var(--text2);margin-bottom:9px}
+.cbl strong{color:var(--g2)}
+.cb-bg{height:8px;border-radius:100px;background:rgba(255,255,255,0.07);overflow:hidden}
+.cb-fill{
+  height:100%;border-radius:100px;
+  background:linear-gradient(90deg,var(--t) 0%,var(--g) 100%);
+  box-shadow:0 0 10px rgba(16,185,129,0.35);
+  transition:width 0.8s cubic-bezier(0.4,0,0.2,1);
+}
+
+/* AI Insights */
+.insights-card{
+  background:linear-gradient(135deg,rgba(139,92,246,0.07) 0%,rgba(37,99,235,0.06) 50%,rgba(6,182,212,0.05) 100%);
+  border:1px solid rgba(139,92,246,0.15);
+  border-radius:var(--r16);overflow:hidden;
+  margin-bottom:var(--gap);
+  animation:fadeUp 0.45s ease 0.2s both;
+}
+.insights-list{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+  padding:20px;
+}
+.insight-item{
+  display:flex;
+  align-items:flex-start;
+  gap:14px;
+  background:rgba(139,92,246,0.05);
+  border:1px solid rgba(139,92,246,0.10);
+  border-radius:14px;
+  padding:18px 20px;
+  min-height:110px;
+  transition:border-color 0.15s, transform 0.15s;
+}
+.insight-item:hover{
+  border-color:rgba(139,92,246,0.22);
+  transform:translateY(-2px);
+}
+.insight-ico{
+  width:38px;height:38px;border-radius:10px;
+  background:rgba(139,92,246,0.15);
+  display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;
+}
+.insight-text{font-size:13.5px;color:var(--text);line-height:1.55;flex:1}
+.insight-text strong{color:var(--v2);font-weight:600}
+.insight-time{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text3);margin-top:5px}
+.insight-badge{
+  font-size:10px;font-weight:600;padding:3px 9px;border-radius:100px;
+  background:rgba(139,92,246,0.14);color:var(--v2);
+  border:1px solid rgba(139,92,246,0.2);
+  align-self:flex-start;flex-shrink:0;white-space:nowrap;
+}
+
+/* Analytics */
+.analytics-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:22px;
+  margin-bottom:var(--gap);
+}
+.chart-body{
+  padding:20px 22px;
+  height:280px;
+  position:relative;
+}
+.chart-body canvas{max-height:230px!important}
+
+/* Alerts */
+.alerts-list{
+  padding:18px 20px;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  min-height:300px;
+}
+.alert-card{
+  display:flex;align-items:flex-start;gap:14px;
+  background:rgba(255,255,255,0.025);
+  border:1px solid var(--border);border-radius:var(--r12);
+  padding:16px 18px;
+  transition:border-color 0.15s,transform 0.15s;
+  position:relative;overflow:hidden;
+}
+.alert-card:hover{border-color:var(--border2);transform:translateX(3px)}
+.alert-card::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:3px 0 0 3px;
+}
+.alert-card.crit::before{background:var(--r);box-shadow:0 0 8px var(--r)}
+.alert-card.warn::before{background:var(--y)}
+.alert-card.ok::before  {background:var(--g);box-shadow:0 0 8px var(--g)}
+.alert-ico{
+  width:38px;height:38px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;
+}
+.alert-body{flex:1;min-width:0}
+.alert-type{font-size:14px;font-weight:600;color:var(--text);margin-bottom:5px}
+.alert-meta{font-size:12px;color:var(--text2);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.alert-time{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text3)}
+.alert-ack{
+  display:flex;align-items:center;gap:4px;
+  background:rgba(255,255,255,0.05);border:1px solid var(--border);
+  border-radius:8px;padding:5px 11px;
+  font-size:11.5px;color:var(--text2);cursor:pointer;
+  transition:all 0.15s;flex-shrink:0;align-self:flex-start;
+}
+.alert-ack:hover{background:var(--surf2);border-color:var(--border2);color:var(--text)}
+
+/* Timeline */
+.timeline{
+  padding:18px 22px;
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  min-height:300px;
+}
+.tl-item{display:flex;gap:14px;position:relative;padding-bottom:20px}
+.tl-item:last-child{padding-bottom:0}
+.tl-left{display:flex;flex-direction:column;align-items:center;width:36px;flex-shrink:0}
+.tl-dot{
+  width:36px;height:36px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:15px;
+  border:1.5px solid var(--border);background:var(--bg3);flex-shrink:0;z-index:1;
+}
+.tl-line{width:1.5px;flex:1;background:linear-gradient(180deg,var(--border) 0%,transparent 100%);margin-top:4px;min-height:8px}
+.tl-right{flex:1;min-width:0;padding-top:7px}
+.tl-event{font-size:13.5px;color:var(--text);font-weight:500;margin-bottom:3px}
+.tl-time{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text3);letter-spacing:0.3px}
+
+/* Bottom row */
+.bottom-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:22px;
+  align-items:stretch;
+}
+.bottom-row > .card{min-height:360px}
+
+.empty-state{padding:36px;text-align:center;color:var(--text3);font-size:13px}
+
+/* Animations */
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.c1{animation-delay:0.04s}.c2{animation-delay:0.08s}
+.c3{animation-delay:0.12s}.c4{animation-delay:0.16s}
+.c5{animation-delay:0.20s}.c6{animation-delay:0.24s}
+
+/* Responsive */
+@media(min-width:1440px){
+  .content-grid{grid-template-columns: minmax(0, 1.52fr) minmax(440px, 0.98fr)}
+  .video-body{height:clamp(320px, 32vw, 460px);max-height:460px}
+  .chart-body{height:300px}
+  .chart-body canvas{max-height:245px!important}
+}
+
+@media(min-width:1920px){
+  :root{--pad:32px;--gap:24px;--sb:300px}
+  .content-grid{grid-template-columns: minmax(0, 1.6fr) minmax(480px, 1fr)}
+  .video-body{height:clamp(340px, 30vw, 500px);max-height:500px}
+  .insights-list{grid-template-columns:repeat(3,1fr)}
+}
+
+@media (max-width: 1280px){
+  .content-grid{
+    grid-template-columns: 1fr;
+  }
+
+  .col-right{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:22px;
+  }
+
+  .video-body{
+    height:340px;
+    max-height:340px;
+  }
+
+  .insights-list{
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 1024px){
+  :root{ --sb: 240px; }
+
+  .analytics-row,
+  .bottom-row,
+  .col-right{
+    grid-template-columns: 1fr;
+  }
+
+  .video-body{
+    height:300px;
+    max-height:300px;
+  }
+
+  .hero-stats{
+    display:none;
+  }
+
+  .insights-list{
+    grid-template-columns: 1fr;
+  }
+}
+
+@media(max-width:768px){
+  :root{--sb:0px}
+  .sidebar{display:none}
+  .main-wrap{margin-left:0}
+  .page{padding:16px 14px 40px}
+  .care-grid{grid-template-columns:1fr}
+  .stat-grid{grid-template-columns:1fr 1fr}
+  .patient-hero{padding:18px 18px;gap:16px}
+}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logomark">
+      <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="10" cy="10" r="3" fill="white" fill-opacity="0.9"/>
+        <path d="M10 2C5.58 2 2 5.58 2 10s3.58 8 8 8 8-3.58 8-8-3.58-8-8-8z" stroke="white" stroke-opacity="0.4" stroke-width="1.2" fill="none"/>
+        <path d="M10 5v5l3 1.5" stroke="white" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div>
+      <div class="sb-brandname">Citraverse</div>
+      <div class="sb-tagline">Monitoring Platform</div>
+    </div>
+  </div>
+
+  <nav class="sb-nav">
+    <div class="sb-section-label">Main Menu</div>
+    <a class="sb-item active" href="#">
+      <div class="sb-icon">⊞</div> Dashboard
+    </a>
+    <a class="sb-item" href="#">
+      <div class="sb-icon">📹</div> Live Monitoring
+    </a>
+    <a class="sb-item" href="#">
+      <div class="sb-icon">📋</div> Care Plan
+    </a>
+    <a class="sb-item" href="#">
+      <div class="sb-icon">🔔</div> Alerts
+      <span class="sb-badge" id="sb-alert-count">—</span>
+    </a>
+    <div class="sb-section-label">Analytics</div>
+    <a class="sb-item" href="#">
+      <div class="sb-icon">📊</div> Reports
+    </a>
+    <a class="sb-item" href="#">
+      <div class="sb-icon">🧠</div> AI Insights
+    </a>
+    <div class="sb-section-label">System</div>
+    <a class="sb-item" href="#">
+      <div class="sb-icon">⚙</div> Settings
+    </a>
+  </nav>
+
+  <div class="sb-footer">
+    <div class="sb-status-pill">
+      <div class="live-dot"></div>
+      <span>AI Vision Active</span>
+    </div>
+  </div>
+</aside>
+
+<div class="main-wrap">
+
+  <nav class="topnav">
+    <div class="nav-left">
+      <div class="nav-page-title">Dashboard</div>
+      <div class="nav-breadcrumb">
+        <span>Citraverse</span>
+        <span style="color:var(--text3)">›</span>
+        <span style="color:var(--text3)">Elder Overview</span>
+      </div>
+    </div>
+    <div class="nav-right">
+      <div class="nav-clock" id="clock">00:00:00</div>
+      <div class="nav-refresh-btn" id="refresh-btn">
+        <span id="refresh-icon">↻</span> Refresh
+      </div>
+      <div class="nav-avatar">👤</div>
+    </div>
+  </nav>
+
+  <div class="page">
+
+    <div class="patient-hero">
+      <div class="hero-avatar">🧓</div>
+      <div class="hero-info">
+        <div class="hero-name" id="hero-name">Loading…</div>
+        <div class="hero-meta" id="hero-meta">
+          <span>PCM: —</span><span class="hero-meta-sep">·</span><span>Physician: —</span>
+        </div>
+        <div class="hero-pills">
+          <span class="chip chip-g"><span class="chip-dot"></span>Safe</span>
+          <span class="chip chip-b"><span class="chip-dot"></span>AI Active</span>
+          <span class="chip chip-v" id="posture-chip"><span class="chip-dot"></span>Posture: —</span>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hs-val"><span id="h-comp">—</span><span style="font-size:14px;color:var(--text2)">%</span></div>
+          <div class="hs-label">Compliance</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hs-val" id="h-evts">—</div>
+          <div class="hs-label">Events</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hs-val" id="h-alerts">—</div>
+          <div class="hs-label">Alerts</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content-grid">
+
+      <div class="col-left">
+        <div class="card video-card c1">
+          <div class="card-head">
+            <div class="card-title">
+              <div class="card-icon" style="background:rgba(59,130,246,0.12)">📹</div>
+              AI Vision Stream
+            </div>
+            <span class="card-badge">LIVE OUTPUT</span>
+          </div>
+          <div class="video-body">
+            <img id="feed" src="http://127.0.0.1:8000/vision_feed" alt="Vision Stream">
+            <div class="video-hud">
+              <div class="hud-corner hc-tl"></div>
+              <div class="hud-corner hc-tr"></div>
+              <div class="hud-corner hc-bl"></div>
+              <div class="hud-corner hc-br"></div>
+              <div class="hud-top">
+                <div class="hud-pill"><div class="live-dot"></div>LIVE</div>
+                <div class="hud-pill">🤖 AI ACTIVE</div>
+              </div>
+              <div class="hud-bottom">
+                <div class="hud-ts" id="vid-ts">--:--:--</div>
+                <div class="hud-pill" style="font-size:10px">vision_posture.py</div>
+              </div>
+            </div>
+          </div>
+          <div class="video-foot">
+            ⚡ Source: <em>vision_posture.py</em> → backend push → <em>/vision_feed</em>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-right">
+
+        <div class="card c2">
+          <div class="card-head">
+            <div class="card-title">
+              <div class="card-icon" style="background:rgba(6,182,212,0.12)">📋</div>
+              Care Plan — Today
+            </div>
+            <span class="card-badge">DAILY</span>
+          </div>
+          <div class="care-grid">
+            <div class="care-item">
+              <div class="care-ico" style="background:rgba(245,158,11,0.12)">🍳</div>
+              <div class="care-info">
+                <div class="care-name">Breakfast</div>
+                <span id="breakfast" class="chip chip-n"><span class="chip-dot"></span>—</span>
+              </div>
+            </div>
+            <div class="care-item">
+              <div class="care-ico" style="background:rgba(239,68,68,0.10)">💊</div>
+              <div class="care-info">
+                <div class="care-name">Medicine</div>
+                <span id="medicine" class="chip chip-n"><span class="chip-dot"></span>—</span>
+              </div>
+            </div>
+            <div class="care-item">
+              <div class="care-ico" style="background:rgba(16,185,129,0.10)">🏃</div>
+              <div class="care-info">
+                <div class="care-name">Physio</div>
+                <span id="physio" class="chip chip-n"><span class="chip-dot"></span>—</span>
+              </div>
+            </div>
+            <div class="care-item">
+              <div class="care-ico" style="background:rgba(37,99,235,0.12)">📖</div>
+              <div class="care-info">
+                <div class="care-name">Reading</div>
+                <span id="reading" class="chip chip-n"><span class="chip-dot"></span>—</span>
+              </div>
+            </div>
+            <div class="care-item">
+              <div class="care-ico" style="background:rgba(139,92,246,0.12)">🎮</div>
+              <div class="care-info">
+                <div class="care-name">Stimulation</div>
+                <span id="stim" class="chip chip-n"><span class="chip-dot"></span>—</span>
+              </div>
+            </div>
+            <div class="care-item">
+              <div class="care-ico" style="background:rgba(6,182,212,0.10)">🧷</div>
+              <div class="care-info">
+                <div class="care-name">Diaper</div>
+                <span id="diaper" class="chip chip-n"><span class="chip-dot"></span>—</span>
+              </div>
+            </div>
+            <div class="care-item" style="grid-column:span 2">
+              <div class="care-ico" style="background:rgba(245,158,11,0.10)">🧍</div>
+              <div class="care-info">
+                <div class="care-name">Posture Monitoring</div>
+                <span id="posture" class="chip chip-n"><span class="chip-dot"></span>—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card c3">
+          <div class="card-head">
+            <div class="card-title">
+              <div class="card-icon" style="background:rgba(16,185,129,0.12)">📊</div>
+              Summary Reports
+            </div>
+            <span class="card-badge">TODAY</span>
+          </div>
+          <div class="stat-grid">
+            <div class="stat-cell">
+              <div class="sc-val"><span id="comp">—</span><sup>%</sup></div>
+              <div class="sc-label">Compliance</div>
+            </div>
+            <div class="stat-cell">
+              <div class="sc-val" id="evtTotal">—</div>
+              <div class="sc-label">Events</div>
+            </div>
+            <div class="stat-cell">
+              <div class="sc-val" id="alActive">—</div>
+              <div class="sc-label">Active Alerts</div>
+            </div>
+            <div class="stat-cell">
+              <div class="sc-val" id="alTotal">—</div>
+              <div class="sc-label">Total Alerts</div>
+            </div>
+          </div>
+          <div class="compliance-bar-wrap">
+            <div class="cbl">Care Compliance <strong id="comp-label">—%</strong></div>
+            <div class="cb-bg"><div class="cb-fill" id="comp-bar" style="width:0%"></div></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="insights-card">
+      <div class="card-head" style="background:rgba(139,92,246,0.06)">
+        <div class="card-title">
+          <div class="card-icon" style="background:rgba(139,92,246,0.15)">🧠</div>
+          AI Insights
+        </div>
+        <span class="card-badge">SYSTEM INTELLIGENCE</span>
+      </div>
+      <div class="insights-list" id="ai-insights">
+        <div class="insight-item">
+          <div class="insight-ico">💤</div>
+          <div style="flex:1">
+            <div class="insight-text"><strong>Inactivity Detected</strong> — Patient has been inactive for 30+ minutes. Consider a wellness check.</div>
+            <div class="insight-time">Generating…</div>
+          </div>
+          <div class="insight-badge">POSTURE</div>
+        </div>
+        <div class="insight-item">
+          <div class="insight-ico">💊</div>
+          <div style="flex:1">
+            <div class="insight-text"><strong>Medicine Window</strong> — Medicine not detected within expected time window. Alert raised to caregiver.</div>
+            <div class="insight-time">Generating…</div>
+          </div>
+          <div class="insight-badge">CARE</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="analytics-row c4">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <div class="card-icon" style="background:rgba(37,99,235,0.12)">📈</div>
+            Care Compliance Trend
+          </div>
+          <span class="card-badge">7 DAYS</span>
+        </div>
+        <div class="chart-body"><canvas id="chart-compliance"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <div class="card-icon" style="background:rgba(139,92,246,0.12)">📉</div>
+            Alerts Frequency
+          </div>
+          <span class="card-badge">WEEKLY</span>
+        </div>
+        <div class="chart-body"><canvas id="chart-alerts"></canvas></div>
+      </div>
+    </div>
+
+    <div class="bottom-row">
+      <div class="card c5">
+        <div class="card-head">
+          <div class="card-title">
+            <div class="card-icon" style="background:rgba(239,68,68,0.12)">🔔</div>
+            Action Required
+          </div>
+          <span class="card-badge">ALERTS</span>
+        </div>
+        <div class="alerts-list" id="alerts">
+          <div class="empty-state">Loading alerts…</div>
+        </div>
+      </div>
+
+      <div class="card c6">
+        <div class="card-head">
+          <div class="card-title">
+            <div class="card-icon" style="background:rgba(6,182,212,0.12)">📌</div>
+            Activity Timeline
+          </div>
+          <span class="card-badge">LAST 12</span>
+        </div>
+        <div class="timeline" id="events">
+          <div class="empty-state">Loading events…</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const API="http://127.0.0.1:8000";
+
+function tick(){
+  const t=new Date().toLocaleTimeString("en-IN",{hour12:false});
+  document.getElementById("clock").innerText=t;
+  document.getElementById("vid-ts").innerText=t;
+}
+tick();setInterval(tick,1000);
+
+function chipClass(s){
+  if(!s)return"chip-n";
+  const v=s.toLowerCase();
+  if(v.includes("done")||v.includes("complete")||v.includes("ok")||v.includes("good")||v.includes("normal"))return"chip-g";
+  if(v.includes("pending")||v.includes("due")||v.includes("soon"))return"chip-y";
+  if(v.includes("missed")||v.includes("critical")||v.includes("alert")||v.includes("bad"))return"chip-r";
+  if(v.includes("active")||v.includes("progress"))return"chip-t";
+  return"chip-b";
+}
+function setChip(id,status){
+  const el=document.getElementById(id);if(!el)return;
+  el.className="chip "+chipClass(status);
+  el.innerHTML=`<span class="chip-dot"></span>${status||"—"}`;
+}
+function alertClass(s){
+  const v=(s||"").toLowerCase();
+  if(v.includes("resolved")||v.includes("done"))return"ok";
+  if(v.includes("critical"))return"crit";
+  return"warn";
+}
+function alertChipHtml(s){
+  const cls=alertClass(s);
+  return`<span class="chip ${{crit:"chip-r",warn:"chip-y",ok:"chip-g"}[cls]}"><span class="chip-dot"></span>${s}</span>`;
+}
+const alertIco={crit:"🚨",warn:"⚠️",ok:"✅"};
+const alertBg={crit:"rgba(239,68,68,0.07)",warn:"rgba(245,158,11,0.06)",ok:"rgba(16,185,129,0.06)"};
+const eventIcons=["🏃","💊","🍳","🧍","😴","🛁","🎮","📖","🍵","💧","🧠","⚡"];
+
+/* charts */
+const CD={
+  responsive:true,maintainAspectRatio:false,
+  plugins:{legend:{display:false},tooltip:{
+    backgroundColor:"rgba(10,15,26,0.95)",borderColor:"rgba(255,255,255,0.08)",borderWidth:1,
+    titleColor:"#dce4f0",bodyColor:"#8d9ab5",padding:10,cornerRadius:8
+  }},
+  scales:{
+    x:{grid:{color:"rgba(255,255,255,0.04)"},ticks:{color:"#4d5c78",font:{family:"'JetBrains Mono'",size:10}}},
+    y:{grid:{color:"rgba(255,255,255,0.04)"},ticks:{color:"#4d5c78",font:{family:"'JetBrains Mono'",size:10}},min:0}
+  }
+};
+const days=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+new Chart(document.getElementById("chart-compliance"),{
+  type:"line",
+  data:{labels:days,datasets:[{
+    label:"Compliance %",data:[72,78,65,85,90,88,92],
+    borderColor:"#3b82f6",backgroundColor:"rgba(59,130,246,0.07)",
+    fill:true,tension:0.4,pointBackgroundColor:"#3b82f6",pointRadius:4,pointHoverRadius:6,borderWidth:2
+  }]},
+  options:{...CD,scales:{...CD.scales,y:{...CD.scales.y,max:100}}}
+});
+new Chart(document.getElementById("chart-alerts"),{
+  type:"bar",
+  data:{labels:days,datasets:[
+    {label:"Critical",data:[1,0,2,1,0,1,0],backgroundColor:"rgba(239,68,68,0.55)",borderRadius:5,borderSkipped:false},
+    {label:"Warning", data:[2,3,1,2,1,2,1],backgroundColor:"rgba(245,158,11,0.45)",borderRadius:5,borderSkipped:false}
+  ]},
+  options:{
+    ...CD,
+    plugins:{...CD.plugins,legend:{display:true,labels:{color:"#8d9ab5",font:{size:11},boxWidth:10}}},
+    scales:{...CD.scales,x:{...CD.scales.x,stacked:true},y:{...CD.scales.y,stacked:true}}
+  }
+});
+
+/* refresh */
+let refreshing=false;
+async function refresh(){
+  if(refreshing)return;refreshing=true;
+  const ri=document.getElementById("refresh-icon");
+  ri.style.animation="spin 0.8s linear infinite";
+  try{
+    const prof=await fetch(API+"/profile").then(r=>r.json());
+    document.getElementById("hero-name").innerText=prof.elder_name||"—";
+    document.getElementById("hero-meta").innerHTML=
+      `<span>PCM: <b style="color:var(--text)">${prof.pcm_name||"—"}</b></span>
+       <span class="hero-meta-sep">·</span>
+       <span>Physician: <b style="color:var(--text)">${prof.physician_name||"—"}</b></span>`;
+
+    const cp=await fetch(API+"/careplan").then(r=>r.json());
+    setChip("breakfast",cp.breakfast?.status);
+    setChip("medicine", cp.medicine?.status);
+    setChip("physio",   cp.physio?.status);
+    setChip("reading",  cp.reading?.status);
+    setChip("stim",     cp.stimulation_game?.status);
+    setChip("diaper",   cp.diaper?.status);
+    const conf=(Number(cp.posture?.confidence)||0).toFixed(2);
+    setChip("posture",`${cp.posture?.status||"—"} (conf ${conf})`);
+    document.getElementById("posture-chip").innerHTML=
+      `<span class="chip-dot"></span>Posture: ${cp.posture?.status||"—"}`;
+
+    const al=await fetch(API+"/alerts").then(r=>r.json());
+    document.getElementById("sb-alert-count").innerText=al.filter(a=>alertClass(a.status)!=="ok").length||0;
+    document.getElementById("alerts").innerHTML=al.slice(0,8).map(a=>{
+      const cls=alertClass(a.status);
+      return`<div class="alert-card ${cls}" style="background:${alertBg[cls]}">
+        <div class="alert-ico" style="background:${alertBg[cls]};border:1px solid rgba(255,255,255,0.06)">${alertIco[cls]}</div>
+        <div class="alert-body">
+          <div class="alert-type">${a.type}</div>
+          <div class="alert-meta">${alertChipHtml(a.status)}<span class="alert-time">${a.time}</span></div>
+        </div>
+        <button class="alert-ack" onclick="this.parentElement.style.opacity=0.4;this.innerText='✓ ACK'">✓ Ack</button>
+      </div>`;
+    }).join("")||`<div class="empty-state">No active alerts</div>`;
+
+    const ev=await fetch(API+"/events").then(r=>r.json());
+    document.getElementById("events").innerHTML=ev.slice(-12).reverse().map((e,i)=>`
+      <div class="tl-item">
+        <div class="tl-left">
+          <div class="tl-dot">${eventIcons[i%eventIcons.length]}</div>
+          ${i<11?'<div class="tl-line"></div>':''}
+        </div>
+        <div class="tl-right">
+          <div class="tl-event">${e.event}</div>
+          <div class="tl-time">${e.time}</div>
+        </div>
+      </div>`).join("")||`<div class="empty-state">No events recorded</div>`;
+
+    const rep=await fetch(API+"/reports").then(r=>r.json());
+    const pct=parseFloat(rep.compliance_percent)||0;
+    ["comp","h-comp"].forEach(id=>document.getElementById(id).innerText=rep.compliance_percent??"—");
+    document.getElementById("evtTotal").innerText=rep.events_total??"—";
+    document.getElementById("alActive").innerText=rep.alerts_active??"—";
+    document.getElementById("alTotal").innerText= rep.alerts_total??"—";
+    document.getElementById("h-evts").innerText=  rep.events_total??"—";
+    document.getElementById("h-alerts").innerText=rep.alerts_active??"—";
+    document.getElementById("comp-bar").style.width=pct+"%";
+    document.getElementById("comp-label").innerText=pct+"%";
+
+    const items=[];
+    if(cp.medicine?.status?.toLowerCase().includes("pending"))
+      items.push({ico:"💊",text:`<strong>Medicine Alert</strong> — Status is <strong>${cp.medicine.status}</strong>. Notify PCM if window has passed.`,badge:"CARE"});
+    if(cp.posture?.status)
+      items.push({ico:"🧍",text:`<strong>Posture Update</strong> — Detected as <strong>${cp.posture.status}</strong> (confidence: ${conf}). Monitor for prolonged periods.`,badge:"POSTURE"});
+    if(rep.alerts_active>0)
+      items.push({ico:"🚨",text:`<strong>${rep.alerts_active} Active Alert${rep.alerts_active>1?'s':''}</strong> — Immediate caregiver attention may be required.`,badge:"SYSTEM"});
+    if(pct<70)
+      items.push({ico:"📉",text:`<strong>Low Compliance</strong> — Care plan adherence at <strong>${pct}%</strong>, below the recommended threshold.`,badge:"REPORT"});
+    if(items.length)
+      document.getElementById("ai-insights").innerHTML=items.map(i=>`
+        <div class="insight-item">
+          <div class="insight-ico">${i.ico}</div>
+          <div style="flex:1">
+            <div class="insight-text">${i.text}</div>
+            <div class="insight-time">Live</div>
+          </div>
+          <div class="insight-badge">${i.badge}</div>
+        </div>`).join("");
+
+  }catch(e){
+    document.getElementById("hero-name").innerText="Backend not reachable";
+    document.getElementById("hero-meta").innerHTML=`<span style="color:var(--r2)">⚠ Start your FastAPI server at port 8000</span>`;
+  }
+  refreshing=false;
+  ri.style.animation="";
+}
+
+const st=document.createElement("style");
+st.textContent="@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}";
+document.head.appendChild(st);
+
+document.getElementById("refresh-btn").addEventListener("click",refresh);
+refresh();
+setInterval(refresh,2000);
+</script>
+</body>
+</html>
